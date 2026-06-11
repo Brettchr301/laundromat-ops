@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LaundroMatOps Weekly Report</title>
+</head>
+<body style="margin:0;padding:0;background-color:#f4f5f7;font-family:Arial,Helvetica,sans-serif;font-size:14px;color:#333333;">
+  <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#f4f5f7;">
+    <tr>
+      <td align="center" style="padding:20px 10px;">
+        <!-- Main container -->
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px;background-color:#ffffff;border-radius:8px;overflow:hidden;">
+
+          <!-- Header -->
+          <tr>
+            <td style="background-color:#1a365d;padding:24px 30px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                <tr>
+                  <td style="color:#ffffff;font-size:22px;font-weight:bold;">LaundroMatOps Weekly Report</td>
+                </tr>
+                <tr>
+                  <td style="color:#a0c4ff;font-size:14px;padding-top:6px;">{{ period }}</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- Greeting -->
+          <tr>
+            <td style="padding:24px 30px 12px 30px;">
+              <p style="margin:0;font-size:16px;color:#1a365d;">Hello, {{ customer_name }}</p>
+              <p style="margin:8px 0 0 0;color:#555555;">Here is your weekly operations summary.</p>
+            </td>
+          </tr>
+
+          {% for loc in locations %}
+          <!-- Location: {{ loc.name }} -->
+          <tr>
+            <td style="padding:12px 30px 0 30px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border:1px solid #e2e8f0;border-radius:6px;overflow:hidden;">
+
+                <!-- Location header -->
+                <tr>
+                  <td style="background-color:#f8fafc;padding:14px 18px;border-bottom:1px solid #e2e8f0;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                      <tr>
+                        <td style="font-size:16px;font-weight:bold;color:#1a365d;">
+                          {% if loc.status == 'green' %}
+                          <span style="color:#22c55e;font-size:18px;">&#9679;</span>
+                          {% elif loc.status == 'yellow' %}
+                          <span style="color:#eab308;font-size:18px;">&#9679;</span>
+                          {% else %}
+                          <span style="color:#ef4444;font-size:18px;">&#9679;</span>
+                          {% endif %}
+                          &nbsp;{{ loc.name }}
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                <!-- Revenue & Shrinkage -->
+                <tr>
+                  <td style="padding:16px 18px;">
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                      <tr>
+                        <td width="50%" style="vertical-align:top;">
+                          <p style="margin:0;font-size:12px;color:#888888;text-transform:uppercase;letter-spacing:0.5px;">Total Revenue</p>
+                          <p style="margin:4px 0 0 0;font-size:22px;font-weight:bold;color:#1a365d;">${{ "%.2f"|format(loc.total_revenue) }}</p>
+                          <p style="margin:2px 0 0 0;font-size:13px;color:{% if loc.wow_revenue_change_pct >= 0 %}#22c55e{% else %}#ef4444{% endif %};">
+                            {% if loc.wow_revenue_change_pct >= 0 %}&#9650;{% else %}&#9660;{% endif %}
+                            {{ "%.1f"|format(loc.wow_revenue_change_pct|abs) }}% WoW
+                          </p>
+                        </td>
+                        <td width="50%" style="vertical-align:top;">
+                          <p style="margin:0;font-size:12px;color:#888888;text-transform:uppercase;letter-spacing:0.5px;">Est. Shrinkage</p>
+                          <p style="margin:4px 0 0 0;font-size:22px;font-weight:bold;color:{% if loc.shrinkage_pct > 5 %}#ef4444{% elif loc.shrinkage_pct > 3 %}#eab308{% else %}#22c55e{% endif %};">${{ "%.2f"|format(loc.estimated_shrinkage) }}</p>
+                          <p style="margin:2px 0 0 0;font-size:13px;color:#888888;">{{ "%.1f"|format(loc.shrinkage_pct) }}% of revenue</p>
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+                {% if loc.top_anomalies %}
+                <!-- Anomalies -->
+                <tr>
+                  <td style="padding:0 18px 16px 18px;">
+                    <p style="margin:0 0 8px 0;font-size:12px;color:#888888;text-transform:uppercase;letter-spacing:0.5px;">Top Anomalies</p>
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border:1px solid #e2e8f0;border-radius:4px;">
+                      <tr style="background-color:#f8fafc;">
+                        <td style="padding:8px 10px;font-size:12px;font-weight:bold;color:#555555;border-bottom:1px solid #e2e8f0;">Rule</td>
+                        <td style="padding:8px 10px;font-size:12px;font-weight:bold;color:#555555;border-bottom:1px solid #e2e8f0;" width="80">Severity</td>
+                        <td style="padding:8px 10px;font-size:12px;font-weight:bold;color:#555555;border-bottom:1px solid #e2e8f0;">Explanation</td>
+                      </tr>
+                      {% for a in loc.top_anomalies %}
+                      <tr>
+                        <td style="padding:8px 10px;font-size:13px;border-bottom:1px solid #f0f0f0;">{{ a.rule_name }}</td>
+                        <td style="padding:8px 10px;border-bottom:1px solid #f0f0f0;">
+                          {% if a.severity == 'critical' %}
+                          <span style="display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px;font-weight:bold;background-color:#fef2f2;color:#ef4444;">CRITICAL</span>
+                          {% elif a.severity == 'alert' %}
+                          <span style="display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px;font-weight:bold;background-color:#fff7ed;color:#f97316;">ALERT</span>
+                          {% elif a.severity == 'warning' %}
+                          <span style="display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px;font-weight:bold;background-color:#fefce8;color:#eab308;">WARNING</span>
+                          {% else %}
+                          <span style="display:inline-block;padding:2px 8px;border-radius:3px;font-size:11px;font-weight:bold;background-color:#f0fdf4;color:#22c55e;">INFO</span>
+                          {% endif %}
+                        </td>
+                        <td style="padding:8px 10px;font-size:13px;color:#555555;border-bottom:1px solid #f0f0f0;">{{ a.explanation or 'No details' }}</td>
+                      </tr>
+                      {% endfor %}
+                    </table>
+                  </td>
+                </tr>
+                {% endif %}
+
+                <!-- Trend -->
+                <tr>
+                  <td style="padding:0 18px 16px 18px;">
+                    <p style="margin:0 0 8px 0;font-size:12px;color:#888888;text-transform:uppercase;letter-spacing:0.5px;">Revenue Trend (last {{ loc.trend|length }} periods)</p>
+                    <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                      <tr>
+                        {% for val in loc.trend %}
+                        {% set max_val = loc.trend|max if loc.trend|max > 0 else 1 %}
+                        {% set bar_pct = (val / max_val * 100)|int %}
+                        <td width="{{ (100 / loc.trend|length)|int }}%" style="vertical-align:bottom;text-align:center;padding:0 2px;">
+                          <div style="background-color:#3b82f6;width:100%;height:{{ [bar_pct, 4]|max }}px;max-height:60px;border-radius:2px 2px 0 0;"></div>
+                          <p style="margin:4px 0 0 0;font-size:11px;color:#888888;">${{ "%.0f"|format(val) }}</p>
+                        </td>
+                        {% endfor %}
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+
+              </table>
+            </td>
+          </tr>
+          {% endfor %}
+
+          <!-- Footer -->
+          <tr>
+            <td style="padding:24px 30px;text-align:center;border-top:1px solid #e2e8f0;">
+              <p style="margin:0;font-size:12px;color:#aaaaaa;">
+                Powered by <a href="https://laundromatops.com" style="color:#3b82f6;text-decoration:none;">LaundroMatOps</a>
+              </p>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

@@ -1,0 +1,59 @@
+/* LaundroMatOps Dashboard — custom overrides for Pico CSS */
+
+.brand {
+  font-size: 1.25rem;
+  color: #1a365d;
+}
+
+.metric-value {
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #1a365d;
+  margin: 0;
+}
+
+article > header {
+  font-weight: 600;
+  color: #1a365d;
+}
+
+/* Severity badges */
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.badge-info {
+  background-color: #f0fdf4;
+  color: #22c55e;
+}
+
+.badge-warning {
+  background-color: #fefce8;
+  color: #ca8a04;
+}
+
+.badge-alert {
+  background-color: #fff7ed;
+  color: #f97316;
+}
+
+.badge-critical {
+  background-color: #fef2f2;
+  color: #ef4444;
+}
+
+/* Small button */
+.btn-sm {
+  padding: 4px 12px;
+  font-size: 0.8rem;
+}
+
+/* Overflow wrapper for tables */
+.overflow-auto {
+  overflow-x: auto;
+}

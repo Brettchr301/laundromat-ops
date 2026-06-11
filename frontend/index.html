@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LaundroMatOps Dashboard</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head>
+<body>
+
+<main class="container" x-data="dashboard" x-init="init()">
+
+  <!-- Header -->
+  <nav>
+    <ul>
+      <li><strong class="brand">LaundroMatOps Dashboard</strong></li>
+    </ul>
+    <ul>
+      <li>
+        <select x-model="selectedLocationId" @change="onLocationChange()">
+          <option value="">-- Select Location --</option>
+          <template x-for="loc in locations" :key="loc.id">
+            <option :value="loc.id" x-text="loc.name"></option>
+          </template>
+        </select>
+      </li>
+    </ul>
+  </nav>
+
+  <!-- Overview Cards -->
+  <div class="grid">
+    <article>
+      <header>Total Revenue</header>
+      <p class="metric-value" x-text="'$' + totalRevenue.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})"></p>
+    </article>
+    <article>
+      <header>Est. Shrinkage</header>
+      <p class="metric-value" x-text="'$' + totalShrinkage.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2})"></p>
+    </article>
+    <article>
+      <header>Open Anomalies</header>
+      <p class="metric-value" x-text="totalAnomalies"></p>
+    </article>
+    <article>
+      <header>Locations Active</header>
+      <p class="metric-value" x-text="locations.length"></p>
+    </article>
+  </div>
+
+  <!-- Revenue Chart -->
+  <article>
+    <header>Revenue Trend (Last 6 Months)</header>
+    <canvas id="revenueChart" height="100"></canvas>
+  </article>
+
+  <!-- Anomaly Table -->
+  <article>
+    <header>Anomalies</header>
+    <div class="overflow-auto">
+      <table class="striped">
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Rule</th>
+            <th>Severity</th>
+            <th>Variance</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="a in anomalies" :key="a.id">
+            <tr>
+              <td x-text="a.period_start"></td>
+              <td x-text="a.rule_name"></td>
+              <td>
+                <span class="badge" :class="'badge-' + a.severity" x-text="a.severity.toUpperCase()"></span>
+              </td>
+              <td x-text="a.variance_pct != null ? a.variance_pct.toFixed(1) + '%' : 'N/A'"></td>
+              <td x-text="a.acknowledged ? 'Acknowledged' : 'Open'"></td>
+              <td>
+                <button class="outline secondary btn-sm"
+                        x-show="!a.acknowledged"
+                        @click="acknowledgeAnomaly(a.id)">
+                  Acknowledge
+                </button>
+              </td>
+            </tr>
+          </template>
+          <tr x-show="anomalies.length === 0">
+            <td colspan="6" style="text-align:center;color:#999;">No anomalies</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <!-- Recent Reconciliation Runs -->
+  <article>
+    <header>Recent Reconciliation Runs</header>
+    <div class="overflow-auto">
+      <table class="striped">
+        <thead>
+          <tr>
+            <th>Run ID</th>
+            <th>Period</th>
+            <th>Status</th>
+            <th>Started</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template x-for="r in reconRuns" :key="r.id">
+            <tr>
+              <td x-text="r.id"></td>
+              <td x-text="r.period_start + ' to ' + r.period_end"></td>
+              <td x-text="r.status"></td>
+              <td x-text="r.started_at"></td>
+              <td>
+                <a :href="'/api/v1/dashboard/recon/' + r.id + '/drill-down'" target="_blank" class="outline secondary btn-sm">Drill Down</a>
+              </td>
+            </tr>
+          </template>
+          <tr x-show="reconRuns.length === 0">
+            <td colspan="5" style="text-align:center;color:#999;">No runs</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </article>
+
+  <!-- Export -->
+  <article x-show="selectedLocationId">
+    <header>Export Data</header>
+    <div class="grid">
+      <div>
+        <label>Start Date
+          <input type="date" x-model="exportStart">
+        </label>
+      </div>
+      <div>
+        <label>End Date
+          <input type="date" x-model="exportEnd">
+        </label>
+      </div>
+      <div style="display:flex;align-items:end;gap:8px;">
+        <a :href="'/api/v1/export/' + selectedLocationId + '/csv?period_start=' + exportStart + '&period_end=' + exportEnd"
+           role="button" class="outline">Download CSV</a>
+        <a :href="'/api/v1/export/' + selectedLocationId + '/pdf?period_start=' + exportStart + '&period_end=' + exportEnd"
+           role="button" class="outline secondary">Download PDF</a>
+      </div>
+    </div>
+  </article>
+
+</main>
+
+<footer class="container">
+  <p style="text-align:center;color:#999;font-size:0.85rem;">Powered by LaundroMatOps</p>
+</footer>
+
+<script src="/static/dashboard.js"></script>
+
+</body>
+</html>
